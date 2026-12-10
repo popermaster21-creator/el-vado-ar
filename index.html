@@ -42,12 +42,13 @@
   #volver { white-space: nowrap; flex: none; font-size: 14px; }
   #titulo { min-width: 0; border-radius: 22px; font-weight: 650; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.15; padding: 6px 18px; }
   #titulo small { white-space: nowrap; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ladrillo); }
-  #ayuda { position: fixed; z-index: 9000; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 16px; text-align: center; width: max-content; max-width: 80vw; line-height: 1.45; pointer-events: none; transition: opacity .5s; padding: 14px 20px; flex-direction: column; gap: 10px; }
+  #ayuda { position: fixed; z-index: 9000; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); border-radius: 16px; text-align: center; width: max-content; max-width: 80vw; line-height: 1.45; pointer-events: none; transition: opacity .5s; padding: 14px 20px; flex-direction: column; gap: 10px; }
   #ayuda.fuera { opacity: 0; }
-  #ayuda i { width: 64px; height: 64px; border: 2px solid var(--tinta); border-radius: 10px; position: relative; animation: late 1.8s ease-in-out infinite; }
-  #ayuda i::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 20px; height: 20px; background: var(--tinta); border-radius: 3px; }
+  #ayuda small { opacity: .75; font-size: 13px; }
+  #ayuda i { width: 44px; height: 44px; border: 2px solid var(--tinta); border-radius: 10px; position: relative; animation: late 1.8s ease-in-out infinite; }
+  #ayuda i::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 14px; height: 14px; background: var(--tinta); border-radius: 3px; }
   @keyframes late { 50% { transform: scale(.9); opacity: .6; } }
-  #carga { position: fixed; z-index: 9001; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none; transition: opacity .3s; gap: 10px; white-space: nowrap; }
+  #carga { position: fixed; z-index: 9001; left: 50%; top: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none; transition: opacity .3s; gap: 10px; white-space: nowrap; bottom: auto; }
   #carga::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: var(--tinta); animation: gira .8s linear infinite; }
   @keyframes gira { to { transform: rotate(360deg); } }
   #carga.listo { opacity: 0; }
@@ -92,7 +93,7 @@
   <button id="volver" aria-label="Volver al inicio">‹ Inicio</button>
   <span id="titulo" class="vidrio" role="status"><small id="modo">Maqueta AR</small>El Vado</span>
 </div>
-<div id="ayuda" class="vidrio fuera" role="status"><i aria-hidden="true"></i><span>Apunta la cámara a la tarjeta</span></div>
+<div id="ayuda" class="vidrio fuera" role="status"><i aria-hidden="true"></i><span>Apunta la cámara a la tarjeta<br><small>completa y casi de frente</small></span></div>
 <div id="carga" class="vidrio listo" role="status">Cargando maqueta</div>
 <div class="barra" id="abajo" hidden>
   <button id="cambiar">Ver sin tarjeta</button>
@@ -178,6 +179,7 @@ async function iniciarAR() {
     const { MindARThree } = await import("mindar-image-three");
     mind = new MindARThree({ container: $("ar"), imageTargetSrc: "targets.mind", uiLoading: "no", uiScanning: "no", uiError: "no",
       filterMinCF: 0.0005, filterBeta: 0.005, missTolerance: 12, warmupTolerance: 3 });
+    mind.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // la maqueta tiene ~1 M de triángulos: no dibujar a 3x
     const ancla = mind.addAnchor(0);
     ancla.onTargetFound = () => $("ayuda").classList.add("fuera");
     ancla.onTargetLost = () => $("ayuda").classList.remove("fuera");
